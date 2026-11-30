@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BolKhata — Voice Ledger Prototype</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at 15% 15%, #0b2d5c 0%, #071324 55%, #24090b 100%);
+      min-height: 100vh;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1080px;
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+        max-width: 430px;
+      }
+    }
+
+    .phone {
+      background: #ffffff;
+      border-radius: 32px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      border: 6px solid #1e293b;
+      display: flex;
+      flex-direction: column;
+      min-height: 680px;
+    }
+
+    .phone-header {
+      background: linear-gradient(120deg, #073374 0%, #061428 55%, #2b0b0c 100%);
+      color: #ffffff;
+      padding: 18px 20px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .pill-status {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .dot-green {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+    }
+
+    .dot-amber {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fbbf24;
+    }
+
+    .phone-body {
+      padding: 18px 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 4px;
+    }
+
+    .kpi-value.accent {
+      color: #1a73e8;
+    }
+
+    .voice-box {
+      background: #f1f5f9;
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+      border: 1px solid #e2e8f0;
+    }
+
+    .mic-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: none;
+      background: #1a73e8;
+      color: #ffffff;
+      font-size: 24px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(26, 115, 232, 0.35);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .mic-btn:hover {
+      background: #1557b0;
+      transform: scale(1.03);
+    }
+
+    .mic-btn.listening {
+      background: #dc2626;
+      box-shadow: 0 0 0 8px rgba(220, 38, 38, 0.2);
+    }
+
+    .mic-hint {
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      margin-top: 10px;
+    }
+
+    .transcript-box {
+      margin-top: 10px;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #0f172a;
+      min-height: 40px;
+      border: 1px solid #e2e8f0;
+      text-align: left;
+    }
+
+    .transcript-muted {
+      color: #94a3b8;
+      font-style: italic;
+    }
+
+    .disambig-box {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: none;
+    }
+
+    .disambig-box.active {
+      display: block;
+    }
+
+    .disambig-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #9a3412;
+      margin-bottom: 8px;
+    }
+
+    .choice-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .choice-btn {
+      background: #ffffff;
+      border: 1px solid #fdba74;
+      color: #9a3412;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .choice-btn:hover {
+      background: #ffedd5;
+    }
+
+    .reply-card {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #1e3a8a;
+    }
+
+    .reply-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 4px;
+      color: #1d4ed8;
+    }
+
+    .speak-toggle {
+      background: none;
+      border: none;
+      color: #1d4ed8;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .manual-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .cmd-input {
+      flex: 1;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .run-btn {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 0 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .run-btn:hover {
+      background: #1e293b;
+    }
+
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .panel-card {
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 20px;
+      padding: 20px 22px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 14px;
+    }
+
+    .add-cust-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .ledger-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .small-btn {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .small-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .customer-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .cust-chip {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .cust-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .cust-bal {
+      font-size: 16px;
+      font-weight: 800;
+      color: #1a73e8;
+      margin-top: 2px;
+    }
+
+    .entry-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    .entry-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .entry-main {
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .entry-meta {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .entry-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .amt-credit {
+      font-weight: 800;
+      color: #dc2626;
+    }
+
+    .amt-payment {
+      font-weight: 800;
+      color: #16a34a;
+    }
+
+    .undo-btn {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .undo-btn:hover {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 20px;
+      color: #64748b;
+      font-size: 13px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left: Mobile Voice Prototype -->
+    <div class="phone">
+      <div class="phone-header">
+        <div>
+          <div class="brand-title">
+            <i class="fa-solid fa-book-open"></i>
+            <span>BolKhata</span>
+          </div>
+          <div class="brand-sub">Voice Ledger Prototype</div>
+        </div>
+        <button class="pill-status" id="modeToggle" type="button" title="Toggle Offline / Online mode">
+          <span class="dot-green" id="modeDot"></span>
+          <span id="modeLabel">Online</span>
+        </button>
+      </div>
+
+      <div class="phone-body">
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Balance</div>
+            <div class="kpi-value accent" id="totalBalance">₹0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Entries</div>
+            <div class="kpi-value" id="entriesCount">0</div>
+          </div>
+        </div>
+
+        <div class="voice-box">
+          <button class="mic-btn" id="micBtn" type="button" title="Speak command">
+            <i class="fa-solid fa-microphone"></i>
+          </button>
+          <div class="mic-hint" id="micHint">Tap microphone to speak or type a command below</div>
+          <div class="transcript-box" id="transcriptBox">
+            <span class="transcript-muted">No input yet</span>
+          </div>
+        </div>
+
+        <div class="disambig-box" id="disambigBox">
+          <div class="disambig-title" id="disambigTitle">Select matching customer:</div>
+          <div class="choice-row" id="choiceRow"></div>
+        </div>
+
+        <div class="reply-card">
+          <div class="reply-top">
+            <span><i class="fa-solid fa-volume-high"></i> Assistant Response</span>
+            <button class="speak-toggle" id="voiceOutToggle" type="button">
+              <i class="fa-solid fa-volume-up"></i> <span id="voiceOutLabel">TTS On</span>
+            </button>
+          </div>
+          <div id="replyText">Ready. Add a customer or speak a ledger command.</div>
+        </div>
+
+        <div class="manual-row">
+          <input
+            type="text"
+            class="cmd-input"
+            id="cmdInput"
+            placeholder="Enter a command..."
+          />
+          <button class="run-btn" id="runBtn" type="button">Run</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Customer Directory & Ledger Log -->
+    <div class="side-panel">
+      <div class="panel-card">
+        <div class="panel-title">
+          <span>Customers &amp; Balances</span>
+          <button class="small-btn" id="clearAllBtn" type="button">
+            <i class="fa-solid fa-trash-can"></i> Clear All
+          </button>
+        </div>
+        <div class="panel-sub">Add customer accounts directly or reference them in voice/text commands.</div>
+
+        <div class="add-cust-row">
+          <input
+            type="text"
+            class="cmd-input"
+            id="newCustInput"
+            placeholder="New customer full name"
+          />
+          <button class="run-btn" id="addCustBtn" type="button">Add Customer</button>
+        </div>
+
+        <div class="customer-list" id="customerList"></div>
+      </div>
+
+      <div class="panel-card">
+        <div class="ledger-top">
+          <div>
+            <div class="panel-title">Ledger Entries</div>
+            <div class="panel-sub" style="margin-bottom:0;">Supports undo and offline queue synchronization.</div>
+          </div>
+          <button class="small-btn" id="syncBtn" type="button">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Sync (<span id="queueCount">0</span>)
+          </button>
+        </div>
+
+        <div class="entry-list" id="entryList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Application state starts clean with zero preloaded entries or examples
+    let customers = {};
+    let entries = [];
+    let pendingAction = null;
+    let ttsEnabled = true;
+    let offlineMode = false;
+
+    const totalBalanceEl = document.getElementById("totalBalance");
+    const entriesCountEl = document.getElementById("entriesCount");
+    const transcriptBox = document.getElementById("transcriptBox");
+    const replyTextEl = document.getElementById("replyText");
+    const disambigBox = document.getElementById("disambigBox");
+    const disambigTitle = document.getElementById("disambigTitle");
+    const choiceRow = document.getElementById("choiceRow");
+    const customerListEl = document.getElementById("customerList");
+    const entryListEl = document.getElementById("entryList");
+    const cmdInput = document.getElementById("cmdInput");
+    const newCustInput = document.getElementById("newCustInput");
+    const micBtn = document.getElementById("micBtn");
+    const micHint = document.getElementById("micHint");
+    const modeDot = document.getElementById("modeDot");
+    const modeLabel = document.getElementById("modeLabel");
+    const queueCountEl = document.getElementById("queueCount");
+
+    function respond(message) {
+      replyTextEl.textContent = message;
+      if (!ttsEnabled || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(message);
+        utterance.lang = "hi-IN";
+        utterance.rate = 1.02;
+        window.speechSynthesis.speak(utterance);
+      } catch (_) {}
+    }
+
+    function render() {
+      try {
+        const total = Object.values(customers).reduce((sum, val) => sum + Number(val || 0), 0);
+        totalBalanceEl.textContent = `₹${total.toLocaleString("en-IN")}`;
+        entriesCountEl.textContent = String(entries.length);
+        const queuedCount = entries.filter((item) => item.queued).length;
+        queueCountEl.textContent = String(queuedCount);
+
+        modeDot.className = offlineMode ? "dot-amber" : "dot-green";
+        modeLabel.textContent = offlineMode ? `Offline (${queuedCount})` : "Online";
+
+        const custNames = Object.keys(customers);
+        if (custNames.length === 0) {
+          customerListEl.innerHTML = `<div class="empty-state" style="grid-column:1 / -1;">No customers added yet.</div>`;
+        } else {
+          customerListEl.innerHTML = custNames
+            .map(
+              (name) => `
+              <div class="cust-chip">
+                <div class="cust-name">${escapeHtml(name)}</div>
+                <div class="cust-bal">₹${Number(customers[name] || 0).toLocaleString("en-IN")}</div>
+              </div>`
+            )
+            .join("");
+        }
+
+        if (entries.length === 0) {
+          entryListEl.innerHTML = `<div class="empty-state">No ledger entries recorded yet.</div>`;
+        } else {
+          entryListEl.innerHTML = entries
+            .slice()
+            .reverse()
+            .map(
+              (entry) => `
+              <div class="entry-row">
+                <div>
+                  <div class="entry-main">${escapeHtml(entry.customer)}${entry.note ? ` • ${escapeHtml(entry.note)}` : ""}</div>
+                  <div class="entry-meta">${entry.type === "payment" ? "Payment" : "Credit"} • ${entry.time}${entry.queued ? " • Queued" : ""}</div>
+                </div>
+                <div class="entry-right">
+                  <span class="${entry.type === "payment" ? "amt-payment" : "amt-credit"}">
+                    ${entry.type === "payment" ? "-" : "+"}₹${entry.amount.toLocaleString("en-IN")}
+                  </span>
+                  <button class="undo-btn" type="button" onclick="undoEntry(${entry.id})">
+                    <i class="fa-solid fa-undo"></i> Undo
+                  </button>
+                </div>
+              </div>`
+            )
+            .join("");
+        }
+      } catch (err) {
+        respond("Display refresh error occurred.");
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    window.undoEntry = function (id) {
+      const idx = entries.findIndex((e) => e.id === id);
+      if (idx === -1) return;
+      const [removed] = entries.splice(idx, 1);
+      if (customers[removed.customer] !== undefined) {
+        if (removed.type === "payment") {
+          customers[removed.customer] += removed.amount;
+        } else {
+          customers[removed.customer] = Math.max(0, customers[removed.customer] - removed.amount);
+        }
+      }
+      render();
+      respond(`Undid ₹${removed.amount} ${removed.type} entry for ${removed.customer}.`);
+    };
+
+    function addCustomer(rawName) {
+      const name = String(rawName || "").trim();
+      if (!name) {
+        respond("Please enter a customer name first.");
+        return;
+      }
+      if (customers[name] !== undefined) {
+        respond(`${name} already exists in customers.`);
+        return;
+      }
+      customers[name] = 0;
+      render();
+      respond(`Added customer ${name} with ₹0 balance.`);
+    }
+
+    function findMatchingCustomers(lowerText) {
+      const names = Object.keys(customers);
+      if (names.length === 0) return [];
+
+      const exactOrFull = names.filter((n) => lowerText.includes(n.toLowerCase()));
+      if (exactOrFull.length > 0) return exactOrFull;
+
+      const tokens = lowerText
+        .replace(/[^a-z0-9\s]/gi, " ")
+        .split(/\s+/)
+        .filter((t) => t.length >= 3);
+
+      const partialMatches = names.filter((n) => {
+        const parts = n.toLowerCase().split(/\s+/);
+        return parts.some((p) => p.length >= 3 && tokens.includes(p));
+      });
+      return partialMatches;
+    }
+
+    function parseAmount(lowerText) {
+      const match = lowerText.match(/(\d[\d,]*)/);
+      if (!match) return null;
+      const parsed = parseInt(match[1].replace(/,/g, ""), 10);
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+    }
+
+    function parseNote(rawText) {
+      const cleaned = rawText
+        .replace(/\b(\d[\d,]*)\s*(rupaye|rupees|rs|inr|₹)?\b/gi, "")
+        .replace(/\b(udhaar|credit|jama|payment|paid|balance|total|kitna|batao|likh|likho|jodd|add|karo|ke|ka|ki|ko|ne|do|de)\b/gi, "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      const names = Object.keys(customers);
+      let withoutName = cleaned;
+      names.forEach((n) => {
+        n.toLowerCase()
+          .split(/\s+/)
+          .forEach((part) => {
+            if (part.length >= 3) {
+              withoutName = withoutName.replace(new RegExp(`\\b${part}\\b`, "gi"), "").trim();
+            }
+          });
+      });
+
+      return withoutName.replace(/\s+/g, " ").trim();
+    }
+
+    function executeAction(action) {
+      const { customer, intent, amount, note } = action;
+      if (customers[customer] === undefined) {
+        customers[customer] = 0;
+      }
+
+      if (intent === "query") {
+        const bal = customers[customer];
+        render();
+        respond(`${customer} balance is ₹${bal.toLocaleString("en-IN")}.`);
+        return;
+      }
+
+      if (!amount) {
+        render();
+        respond("Please specify an amount in the command.");
+        return;
+      }
+
+      if (intent === "payment") {
+        customers[customer] = Math.max(0, customers[customer] - amount);
+      } else {
+        customers[customer] += amount;
+      }
+
+      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      entries.push({
+        id: Date.now(),
+        customer,
+        type: intent === "payment" ? "payment" : "credit",
+        amount,
+        note,
+        time: now,
+        queued: offlineMode
+      });
+
+      render();
+      const verb = intent === "payment" ? "deducted" : "added";
+      const syncMsg = offlineMode ? " (queued offline)" : "";
+      respond(
+        `Recorded ₹${amount.toLocaleString("en-IN")} ${verb} for ${customer}. Updated balance: ₹${customers[customer].toLocaleString("en-IN")}.${syncMsg}`
+      );
+    }
+
+    function processCommand(rawText) {
+      const text = String(rawText || "").trim();
+      if (!text) return;
+
+      disambigBox.classList.remove("active");
+      pendingAction = null;
+      transcriptBox.innerHTML = `<strong>Input:</strong> ${escapeHtml(text)}`;
+
+      const lower = text.toLowerCase();
+      const isQuery = /\b(balance|total|kitna|batao|check|query)\b/.test(lower);
+      const isPayment = /\b(jama|payment|paid|received|wapas)\b/.test(lower);
+      const intent = isQuery ? "query" : isPayment ? "payment" : "credit";
+      const amount = parseAmount(lower);
+      const note = parseNote(text);
+      const matches = findMatchingCustomers(lower);
+
+      if (matches.length === 0) {
+        const firstWord = text.split(/\s+/)[0];
+        const candidateName = firstWord && /^[a-zA-Z]{2,}$/.test(firstWord)
+          ? firstWord.charAt(0).toUpperCase() + firstWord.slice(1)
+          : "";
+
+        if (!candidateName) {
+          respond("No matching customer found. Add a customer first.");
+          return;
+        }
+        customers[candidateName] = 0;
+        executeAction({ customer: candidateName, intent, amount, note });
+        return;
+      }
+
+      if (matches.length > 1) {
+        pendingAction = { intent, amount, note };
+        disambigTitle.textContent = `Multiple matches found. Choose customer:`;
+        choiceRow.innerHTML = matches
+          .map(
+            (m) =>
+              `<button class="choice-btn" type="button" onclick="selectCustomer('${escapeHtml(m)}')">${escapeHtml(m)}</button>`
+          )
+          .join("");
+        disambigBox.classList.add("active");
+        respond(`Multiple customers matched. Please select one.`);
+        return;
+      }
+
+      executeAction({ customer: matches[0], intent, amount, note });
+    }
+
+    window.selectCustomer = function (chosen) {
+      disambigBox.classList.remove("active");
+      if (!pendingAction) return;
+      const payload = { ...pendingAction, customer: chosen };
+      pendingAction = null;
+      executeAction(payload);
+    };
+
+    document.getElementById("addCustBtn").addEventListener("click", () => {
+      addCustomer(newCustInput.value);
+      newCustInput.value = "";
+    });
+
+    newCustInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        addCustomer(newCustInput.value);
+        newCustInput.value = "";
+      }
+    });
+
+    document.getElementById("runBtn").addEventListener("click", () => {
+      processCommand(cmdInput.value);
+      cmdInput.value = "";
+    });
+
+    cmdInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        processCommand(cmdInput.value);
+        cmdInput.value = "";
+      }
+    });
+
+    document.getElementById("voiceOutToggle").addEventListener("click", () => {
+      ttsEnabled = !ttsEnabled;
+      document.getElementById("voiceOutLabel").textContent = ttsEnabled ? "TTS On" : "TTS Off";
+    });
+
+    document.getElementById("modeToggle").addEventListener("click", () => {
+      offlineMode = !offlineMode;
+      render();
+    });
+
+    document.getElementById("syncBtn").addEventListener("click", () => {
+      offlineMode = false;
+      entries = entries.map((e) => ({ ...e, queued: false }));
+      render();
+      respond("All queued entries synced.");
+    });
+
+    document.getElementById("clearAllBtn").addEventListener("click", () => {
+      customers = {};
+      entries = [];
+      pendingAction = null;
+      offlineMode = false;
+      disambigBox.classList.remove("active");
+      transcriptBox.innerHTML = `<span class="transcript-muted">No input yet</span>`;
+      render();
+      respond("Cleared all customers and entries.");
+    });
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRec) {
+      const rec = new SpeechRec();
+      rec.lang = "hi-IN";
+      rec.interimResults = false;
+
+      micBtn.addEventListener("click", () => {
+        try {
+          micBtn.classList.add("listening");
+          micHint.textContent = "Listening...";
+          rec.start();
+        } catch (_) {
+          rec.stop();
+        }
+      });
+
+      rec.onresult = (event) => {
+        const spoken = event.results?.[0]?.[0]?.transcript || "";
+        processCommand(spoken);
+      };
+
+      rec.onend = () => {
+        micBtn.classList.remove("listening");
+        micHint.textContent = "Tap microphone to speak or type a command below";
+      };
+
+      rec.onerror = () => {
+        micBtn.classList.remove("listening");
+        micHint.textContent = "Microphone unavailable; enter command manually below";
+      };
+    } else {
+      micBtn.addEventListener("click", () => {
+        micHint.textContent = "Speech recognition not supported in this browser";
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
